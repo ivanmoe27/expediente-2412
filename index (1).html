@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expediente 24-12</title>
+<meta name="claude:search" content="Juego de detectives en una página web: la jugadora abre un expediente policial y supera cuatro minijuegos (anagrama, parejas de cartas, candado de combinación y cifrado César) para reunir pistas y adivinar un regalo sorpresa. Estética de carpeta de archivo sobre un escritorio oscuro con sello rojo. Tipo escape room o caza del tesoro para regalar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Work+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--desk:light-dark(#2b2622,#141110);--folder:light-dark(#e2c47e,#3a3122);--paper:light-dark(#fbf8f1,#221d17);--ink:light-dark(#1d1a16,#efe7d8);--soft:light-dark(#6b604f,#b4a68d);--red:#cf2e2a;--teal:light-dark(#1f6f6b,#5fc2bb);--line:light-dark(#d6cbb4,#4a4033)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--desk);color:var(--ink);font:16px/1.55 "Work Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,.type{font-family:"Special Elite","Courier New",monospace;font-weight:400}
+button{font:inherit;cursor:pointer;border-radius:8px;min-height:44px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.btn{background:var(--red);color:#fff;border:0;padding:10px 22px;font-weight:700}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{max-width:1000px;margin:0 auto;padding:22px 16px 6px;color:#efe7d8;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+header h1{font-size:clamp(30px,6vw,46px);line-height:1.05;margin:0}
+header p{margin:4px 0 0;color:#b4a68d}
+.pips{display:flex;gap:6px}
+.pips span{width:28px;height:8px;border-radius:4px;background:#4a4033}
+.pips span.on{background:var(--red)}
+</style>
+<header>
+  <div>
+    <h1>Expediente 24-12</h1>
+    <p>Caso: el regalo misterioso · Nivel de confidencialidad: máximo</p>
+  </div>
+  <div class="pips" id="pips" aria-label="Progreso"></div>
+</header>
+
+<style>
+main{max-width:1000px;margin:0 auto;padding:12px 16px 40px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}}
+.folder{background:var(--folder);border-radius:4px 14px 14px 14px;padding:14px;position:relative;margin-top:22px;box-shadow:0 18px 40px #0007}
+.folder::before{content:"CONFIDENCIAL";position:absolute;top:-24px;left:0;background:var(--folder);padding:4px 16px 2px;border-radius:10px 10px 0 0;font:13px "Special Elite",monospace;letter-spacing:.05em}
+.sheet{background:var(--paper);border-radius:6px;padding:clamp(18px,4vw,30px);min-height:420px;position:relative;overflow:hidden}
+.sheet h2{font-size:clamp(24px,4.5vw,32px);line-height:1.1;margin:0 0 6px}
+.tag{font-size:14px;color:var(--soft);margin:0 0 4px}
+.lead{margin:8px 0 18px;max-width:60ch}
+.msg{min-height:26px;margin:14px 0 0;font-weight:600;color:var(--red)}
+.msg.ok{color:var(--teal)}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+/* anagrama */
+.slots,.tiles{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.slot,.tile{width:52px;height:56px;display:grid;place-items:center;font:28px "Special Elite",monospace;border-radius:8px}
+.slot{border:2px dashed var(--line)}
+.tile{background:var(--ink);color:var(--paper);border:0}
+.tile:disabled{opacity:.2}
+/* memoria */
+.mem{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:420px}
+.card{aspect-ratio:3/4;border:0;background:var(--teal);color:#fff;font-size:clamp(26px,7vw,38px);border-radius:10px;transition:transform .25s}
+.card .f{display:none}
+.card.up,.card.done{background:var(--paper);border:2px solid var(--line);transform:rotateY(0)}
+.card.up .f,.card.done .f{display:inline}
+.card.up .b,.card.done .b{display:none}
+.card .b{font:20px "Special Elite",monospace}
+.card.done{opacity:.55}
+/* sopa */
+.grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;max-width:420px}
+.cell{aspect-ratio:1;border:1px solid var(--line);background:transparent;color:var(--ink);font:clamp(16px,4vw,22px) "Special Elite",monospace;padding:0;min-height:0;border-radius:6px}
+.cell.sel{background:var(--red);color:#fff}
+.cell.found{background:var(--teal);color:#fff}
+.words{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0;padding:0;list-style:none}
+.words li{border:1px solid var(--line);border-radius:20px;padding:2px 12px;font-size:15px}
+.words li.done{text-decoration:line-through;color:var(--soft)}
+/* candado */
+.lock{display:flex;gap:10px;margin:14px 0}
+.dial{display:flex;flex-direction:column;align-items:center;gap:4px}
+.dial button{width:56px;background:transparent;border:2px solid var(--line);color:var(--ink);font-size:18px}
+.dial output{width:56px;height:64px;display:grid;place-items:center;background:var(--ink);color:var(--paper);border-radius:8px;font:34px "Special Elite",monospace}
+/* cesar */
+.cipher{font:clamp(20px,4.5vw,28px)/1.4 "Special Elite",monospace;background:var(--ink);color:var(--paper);padding:16px;border-radius:8px;word-break:break-word;letter-spacing:.06em}
+input[type=range]{width:100%;max-width:420px;accent-color:var(--red);height:44px}
+/* veredicto */
+.answer{font:18px "Work Sans",sans-serif;padding:12px 14px;border-radius:8px;border:2px solid var(--line);background:transparent;color:var(--ink);width:100%;max-width:380px}
+.stamp{position:absolute;top:22px;right:-6px;transform:rotate(12deg);border:4px solid var(--red);color:var(--red);font:clamp(22px,5vw,34px) "Special Elite",monospace;padding:4px 14px;border-radius:6px;animation:stamp .5s ease-out}
+@keyframes stamp{from{transform:rotate(12deg) scale(2.4);opacity:0}}
+.gift{font:clamp(30px,7vw,48px)/1.05 "Special Elite",monospace;color:var(--teal);margin:18px 0 10px}
+.note{border-left:4px solid var(--red);padding:8px 14px;margin:16px 0;white-space:pre-line}
+.bubble{position:absolute;bottom:-40px;border-radius:50%;border:2px solid var(--teal);opacity:.6;animation:rise linear forwards;pointer-events:none}
+@keyframes rise{to{transform:translateY(-560px);opacity:0}}
+</style>
+<main>
+  <section class="folder" aria-live="polite">
+    <div class="sheet" id="sheet"></div>
+  </section>
+
+<style>
+.board{background:#8a6440;background-image:radial-gradient(#0002 1px,transparent 1px);background-size:6px 6px;border-radius:10px;padding:16px;border:8px solid #5b3f26;box-shadow:0 18px 40px #0007;margin-top:22px}
+.board h2{color:#fff;font-size:24px;margin:0 0 12px}
+.clue{background:#fffbea;color:#1d1a16;padding:12px 14px 12px;border-radius:2px;margin:0 0 12px;position:relative;box-shadow:0 4px 10px #0005;font-size:15px}
+.clue:nth-child(odd){transform:rotate(-1.2deg)}.clue:nth-child(even){transform:rotate(1deg)}
+.clue::before{content:"";position:absolute;top:-6px;left:50%;width:14px;height:14px;border-radius:50%;background:var(--red);box-shadow:0 2px 3px #0006}
+.clue b{display:block;font:13px "Special Elite",monospace;color:#6b604f}
+.empty{color:#f4e4cc;font-size:15px}
+</style>
+  <aside class="board">
+    <h2>Pistas reunidas</h2>
+    <div id="clues"><p class="empty">Todavía no hay pruebas en el tablero.</p></div>
+  </aside>
+</main>
+
+<script>
+{
+/* ====== EDITA AQUÍ ====== */
+const CONFIG = {
+  detective: "Junquera",
+  firma: "Iván",
+  candado: {
+    pregunta: "El código es el día y el mes en que nos conocimos (DDMM).",
+    codigo: "0704"
+  },
+  mensajeSecreto: "JODER MACHO",
+  desplazamiento: 7,                       // clave del cifrado César (1-25)
+  regalo: "Una noche en un spa",
+  detalles: "Fecha: 6 de marzo",
+  mensajeFinal: "Nos vamos a relajar un poquito, que llevamos unos meses intensitos."
+};
+/* ======================== */
+
+const $ = id => document.getElementById(id);
+const sheet = $('sheet');
+const fails = ["El inspector jefe está decepcionado.","Eso no cuadra con las pruebas.","Casi. El café de comisaría no ayuda.","Error. Vuelve a mirar la escena.","Mmm… hasta Watson lo habría visto."];
+const fail = () => fails[Math.floor(Math.random()*fails.length)];
+const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const caesar = (s,k) => s.replace(/[A-Z]/g, c => String.fromCharCode((c.charCodeAt(0)-65+k+26)%26+65));
+
+let state = { step: 0, clues: [] };
+const TOTAL = 5;
+
+function save(){ try{ localStorage.setItem('exp2412', JSON.stringify(state)); }catch(e){} }
+function drawPips(){ $('pips').innerHTML = Array.from({length:TOTAL},(_,i)=>`<span class="${i<state.step?'on':''}"></span>`).join(''); }
+function drawClues(){
+  $('clues').innerHTML = state.clues.length
+    ? state.clues.map((c,i)=>`<div class="clue"><b>Prueba ${i+1}</b>${esc(c)}</div>`).join('')
+    : '<p class="empty">Todavía no hay pruebas en el tablero.</p>';
+}
+function solved(clue, msgEl){
+  msgEl.className = 'msg ok';
+  msgEl.textContent = '¡Prueba superada! Nueva pista en el tablero.';
+  state.clues.push(clue); drawClues();
+  const b = document.createElement('button'); b.className='btn'; b.textContent='Siguiente prueba';
+  b.onclick = () => go(state.step+1);
+  msgEl.after(b); b.focus();
+}
+function wrong(msgEl, el){ msgEl.className='msg'; msgEl.textContent=fail(); if(el){el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');} }
+function go(n){ state.step=n; save(); drawPips(); render(); window.scrollTo({top:0,behavior:'smooth'}); }
+
+/* ---------- Pantallas ---------- */
+const screens = [
+  // 0 · Briefing
+  () => {
+    sheet.innerHTML = `<p class="tag type">Orden de investigación</p>
+      <h2>${esc(CONFIG.detective)}, tenemos un caso.</h2>
+      <p class="lead">Alguien ha escondido un regalo a tu nombre. Nadie sabe qué es. Tu misión: superar cuatro pruebas, reunir las pistas en el tablero y dar el veredicto final.</p>
+      <p class="lead">Si fallas, no pasa nada. Bueno, el inspector jefe se enfadará un poco.</p>
+      <div class="row"><button class="btn" id="go">Abrir expediente</button></div>`;
+    $('go').onclick = () => go(1);
+  },
+  // 1 · Anagrama
+  () => {
+    const word = "VAPOR"; let letters = shuffle(word.split('')); while(letters.join('')===word) letters = shuffle(letters);
+    let picked = [];
+    sheet.innerHTML = `<p class="tag type">Prueba 1 de 4 · Anagrama</p>
+      <h2>Lo que quedó en el aire</h2>
+      <p class="lead">En la escena encontramos una palabra desordenada escrita en un espejo empañado. Ordénala.</p>
+      <div class="slots" id="slots"></div><div class="tiles" id="tiles"></div>
+      <div class="row"><button class="btn ghost" id="del">Borrar</button></div><p class="msg" id="m"></p>`;
+    const draw = () => {
+      $('slots').innerHTML = word.split('').map((_,i)=>`<div class="slot">${picked[i]!==undefined?letters[picked[i]]:''}</div>`).join('');
+      $('tiles').innerHTML = letters.map((l,i)=>`<button class="tile" data-i="${i}" ${picked.includes(i)?'disabled':''}>${l}</button>`).join('');
+    };
+    draw();
+    $('tiles').onclick = e => {
+      const t = e.target.closest('.tile'); if(!t || picked.length>=word.length) return;
+      picked.push(+t.dataset.i); draw();
+      if(picked.length===word.length){
+        if(picked.map(i=>letters[i]).join('')===word){ $('tiles').innerHTML=''; $('del').remove(); solved("Restos de VAPOR en la escena. Mucho vapor.", $('m')); }
+        else { wrong($('m'), $('slots')); setTimeout(()=>{picked=[];draw();},700); }
+      }
+    };
+    $('del').onclick = () => { picked.pop(); draw(); };
+  },
+  // 2 · Memoria
+  () => {
+    const icons = ["🕯️","🌿","🫧","🛁"];
+    const deck = shuffle([...icons,...icons]);
+    let open = [], done = 0, lock = true;
+    sheet.innerHTML = `<p class="tag type">Prueba 2 de 4 · Laboratorio</p>
+      <h2>Las muestras del laboratorio</h2>
+      <p class="lead">Las muestras se han mezclado. Míralas bien unos segundos y luego empareja las cuatro para que el laboratorio pueda analizarlas.</p>
+      <div class="mem" id="mem">${deck.map((ic,i)=>`<button class="card" data-i="${i}" aria-label="Carta ${i+1}"><span class="b">?</span><span class="f">${ic}</span></button>`).join('')}</div>
+      <p class="msg" id="m"></p>`;
+    $('mem').onclick = e => {
+      const c = e.target.closest('.card'); if(!c || lock || c.classList.contains('up') || c.classList.contains('done')) return;
+      c.classList.add('up'); open.push(c);
+      if(open.length===2){
+        const [a,b] = open; lock = true;
+        if(deck[a.dataset.i]===deck[b.dataset.i]){
+          setTimeout(()=>{a.classList.add('done');b.classList.add('done');open=[];lock=false;done++;
+            if(done===icons.length) solved("Laboratorio: trazas de eucalipto, lavanda y aceite de almendras.", $('m'));},300);
+        } else setTimeout(()=>{a.classList.remove('up');b.classList.remove('up');open=[];lock=false;},1300);
+      }
+    };
+    const all = [...$('mem').children];
+    all.forEach(c=>c.classList.add('up'));
+    setTimeout(()=>{ all.forEach(c=>c.classList.remove('up')); lock=false; }, 3000);
+  },
+  // 3 · Candado
+  () => {
+    const vals=[0,0,0,0];
+    sheet.innerHTML = `<p class="tag type">Prueba 3 de 4 · Caja fuerte</p>
+      <h2>La caja de las pruebas</h2>
+      <p class="lead">Las pruebas están en una caja con candado. ${esc(CONFIG.candado.pregunta)}</p>
+      <div class="lock" id="lock">${vals.map((v,i)=>`<div class="dial"><button data-i="${i}" data-d="1" aria-label="Subir cifra ${i+1}">▲</button><output id="d${i}">0</output><button data-i="${i}" data-d="-1" aria-label="Bajar cifra ${i+1}">▼</button></div>`).join('')}</div>
+      <div class="row"><button class="btn" id="try">Abrir candado</button></div>
+      <p class="msg" id="m"></p>`;
+    $('lock').onclick = e => { const b=e.target.closest('button'); if(!b) return; const i=+b.dataset.i; vals[i]=(vals[i]+ +b.dataset.d+10)%10; $('d'+i).textContent=vals[i]; };
+    $('try').onclick = () => {
+      if(vals.join('')===String(CONFIG.candado.codigo)){ $('try').remove(); $('lock').style.pointerEvents='none'; solved("Registro térmico de la caja: el agua estaba a 37 °C. Ni frío ni prisa.", $('m')); }
+      else wrong($('m'), $('lock'));
+    };
+  },
+  // 4 · César
+  () => {
+    const plain = CONFIG.mensajeSecreto.toUpperCase(), k = CONFIG.desplazamiento;
+    const enc = caesar(plain, k);
+    sheet.innerHTML = `<p class="tag type">Prueba 4 de 4 · Mensaje interceptado</p>
+      <h2>Una nota en clave</h2>
+      <p class="lead">Interceptamos una nota cifrada. Mueve el descodificador hasta que el texto tenga sentido.</p>
+      <div class="cipher" id="ci">${esc(enc)}</div>
+      <label for="sh" class="tag" style="display:block;margin-top:14px">Descodificador: <span id="sv">0</span></label>
+      <input type="range" id="sh" min="0" max="25" value="0">
+      <div class="row"><button class="btn" id="try">Ya lo tengo</button></div>
+      <p class="msg" id="m"></p>`;
+    $('sh').oninput = e => { const s=+e.target.value; $('sv').textContent=s; $('ci').textContent=caesar(enc,-s); };
+    $('try').onclick = () => {
+      if(+$('sh').value===k){ $('try').remove(); $('sh').disabled=true; solved(`Nota descifrada: «${plain}».`, $('m')); }
+      else wrong($('m'), $('ci'));
+    };
+  },
+  // 5 · Veredicto
+  () => {
+    let tries = 0;
+    const hints = ["Repasa el tablero: vapor, eucalipto, lavanda, 37 °C…","Piensa en un sitio donde se va a no hacer absolutamente nada.","Empieza por S y tiene tres letras."];
+    sheet.innerHTML = `<p class="tag type">Veredicto final</p>
+      <h2>¿Cuál es el regalo?</h2>
+      <p class="lead">Has reunido todas las pruebas. Escribe tu conclusión. El inspector jefe espera.</p>
+      <form id="f"><input class="answer" id="ans" autocomplete="off" placeholder="Mi veredicto es…"><div class="row"><button class="btn">Cerrar el caso</button></div></form>
+      <p class="msg" id="m"></p>`;
+    $('f').onsubmit = e => {
+      e.preventDefault();
+      const v = $('ans').value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+      if(/\bspa\b|balneario|termal|termas|sauna|masaje|jacuzzi|wellness/.test(v)) return go(6);
+      wrong($('m'), $('ans'));
+      $('m').textContent += ' ' + hints[Math.min(tries++, hints.length-1)];
+    };
+  },
+  // 6 · Revelación
+  () => {
+    sheet.innerHTML = `<div class="stamp">CASO CERRADO</div>
+      <p class="tag type">Resolución del expediente 24-12</p>
+      <h2>Lo has resuelto, ${esc(CONFIG.detective)}.</h2>
+      <p class="gift">${esc(CONFIG.regalo)}</p>
+      <p class="note type">${esc(CONFIG.detalles)}</p>
+      <p class="lead" style="white-space:pre-line">${esc(CONFIG.mensajeFinal)}\n<strong>${esc(CONFIG.firma)}</strong></p>
+      <div class="row"><button class="btn ghost" id="again">Volver a jugar</button></div>`;
+    $('again').onclick = () => { state={step:0,clues:[]}; drawClues(); go(0); };
+    for(let i=0;i<26;i++){ const b=document.createElement('span'); const s=8+Math.random()*30; b.className='bubble';
+      Object.assign(b.style,{width:s+'px',height:s+'px',left:Math.random()*100+'%',animationDuration:(3+Math.random()*4)+'s',animationDelay:(Math.random()*2)+'s'}); sheet.appendChild(b); }
+  }
+];
+
+function render(){ screens[Math.min(state.step, screens.length-1)](); }
+
+function start(d){
+  if(d && typeof d.step==='number') state = d;
+  else { try{ const s=JSON.parse(localStorage.getItem('exp2412')); if(s && typeof s.step==='number') state=s; }catch(e){} }
+  drawPips(); drawClues(); render();
+}
+window.claude?.hot?.snapshot?.(() => state);
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
